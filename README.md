@@ -44,7 +44,8 @@
     <a href="https://drive.google.com/file/d/1epEScM1aR4UVqH0je3rTfBiTm5mizsOI/view?usp=drive_link">Habeas</a> ·
     <a href="https://youtu.be/8Dai-8vQOTU">Outlive</a> ·
     <a href="https://ethglobal.com/showcase/watermark-i0ws4">Watermark</a> ·
-    <a href="https://youtu.be/awlF_zSdhR4">Cachet</a>
+    <a href="https://youtu.be/awlF_zSdhR4">Cachet</a> ·
+    <a href="https://youtu.be/OTrQ4Y4Mj0o">Thermal</a>
     &nbsp;&nbsp;|&nbsp;&nbsp;
     <a href="https://prashantx.me/#work">All 17 projects</a>
   </sub>
