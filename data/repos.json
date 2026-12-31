@@ -3,28 +3,28 @@
   "name": "outlive",
   "url": "https://github.com/Prashant-Mishra-12569/outlive",
   "created": "2026-12-22",
-  "about": "",
-  "lang": "Rust"
+  "about": "The website died. Your money didn't. Get your tokens out of a Stellar passkey wallet or app after its website is gone, with only your passkey.",
+  "lang": "TypeScript"
  },
  {
   "name": "thermal",
   "url": "https://github.com/Prashant-Mishra-12569/thermal",
   "created": "2026-12-11",
-  "about": "",
+  "about": "Feel the heat around you. See what verified Seeker owners near you are buying, live, on a calm map.",
   "lang": "TypeScript"
  },
  {
   "name": "cachet",
   "url": "https://github.com/Prashant-Mishra-12569/cachet",
   "created": "2026-11-17",
-  "about": "",
+  "about": "The seal on every AI call: know in one second if an AI caller is really your bank or a scammer. Private company proofs, Agent Registry badges, x402 and sponsored payments on Concordium.",
   "lang": "TypeScript"
  },
  {
   "name": "watermark",
   "url": "https://github.com/Prashant-Mishra-12569/watermark",
-  "created": "2026-11-06",
-  "about": "",
+  "created": "2026-11-05",
+  "about": "Real people leave a mark. Tap a bank card once and your wallet gets a private, zero-knowledge stamp that proves it's backed by a real card.",
   "lang": "TypeScript"
  }
 ]
