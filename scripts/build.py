@@ -4,16 +4,67 @@ Every graphic is built twice (light + dark) so it matches the viewer's GitHub th
 Fonts (Instrument Serif, DM Mono, Inter) are subset to the exact glyphs used
 and embedded, because GitHub renders SVGs as <img> and can't load web fonts.
 
-Run:  python3 scripts/build.py   (needs fonttools; fonts path in FONT_DIR)
+It runs by itself (.github/workflows/refresh.yml, every 6 hours). Data comes from:
+  1. https://prashantx.me/api/portfolio.json : projects, wins, journey, events
+  2. the GitHub API : newest public repos
+So updating the website, or just making a new repo, updates this profile.
+If a source is down, the last good copy in data/ is used.
+
+Run by hand:  python3 scripts/build.py   (needs: pip install fonttools)
 """
-import base64, hashlib, io, math, os, sys
+import base64, datetime, glob, hashlib, io, json, os, urllib.request
 from xml.sax.saxutils import escape
 from fontTools.ttLib import TTFont
 from fontTools import subset
 
-FONT_DIR = os.environ.get("FONT_DIR", "fonts")
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+FONT_DIR = os.environ.get("FONT_DIR", os.path.join(ROOT, "scripts", "fonts"))
+OUT = os.path.join(ROOT, "assets")
+DATA = os.path.join(ROOT, "data")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(DATA, exist_ok=True)
+
+USER = "Prashant-Mishra-12569"
+FEED_URL = os.environ.get("FEED_URL", "https://prashantx.me/api/portfolio.json")
+REPOS_URL = f"https://api.github.com/users/{USER}/repos?sort=created&direction=desc&per_page=30"
+CARDS = 6   # project cards on the profile
+FRESH = 4   # rows in "fresh from GitHub"
+TODAY = os.environ.get("TODAY") or (
+    datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).date().isoformat()
+
+
+def load(url, name, pick, ok):
+    """Fetch JSON, keep only what we use, and remember the last good copy."""
+    path = os.path.join(DATA, name)
+    try:
+        head = {"User-Agent": USER, "Accept": "application/json"}
+        if "api.github.com" in url and os.environ.get("GITHUB_TOKEN"):
+            head["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+        with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=30) as res:
+            data = pick(json.load(res))
+        assert ok(data), "unexpected shape"
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        return data
+    except Exception as e:  # noqa: BLE001 - any failure means: use the saved copy
+        print(f"{name}: using saved copy ({e})")
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+
+
+def pick_repos(rows):
+    skip = {USER.lower(), f"{USER}.github.io".lower()}
+    return [dict(name=x["name"], url=x["html_url"], created=x["created_at"][:10],
+                 about=x["description"] or "", lang=x["language"] or "")
+            for x in rows if not x["fork"] and not x["private"] and not x["archived"]
+            and x["name"].lower() not in skip][:FRESH]
+
+
+FEED = load(FEED_URL, "portfolio.json", lambda d: d,
+            lambda d: d["projectCount"] > 0 and len(d["projects"]) >= CARDS and d["chain"] and d["stops"])
+REPOS = load(REPOS_URL, "repos.json", pick_repos, lambda d: len(d) > 0)
+WINS = [p for p in FEED["projects"] if p.get("award")]
 
 FONT_FILES = {
     "serif":  "instrument-serif-latin-400-normal.woff",
@@ -24,6 +75,12 @@ FONT_FILES = {
     "sansM":  "inter-latin-500-normal.woff",
 }
 FONTS = {k: TTFont(os.path.join(FONT_DIR, v)) for k, v in FONT_FILES.items()}
+GLYPHS = set.intersection(*(set(f.getBestCmap()) for f in FONTS.values()))
+
+
+def clean(t):
+    """Drop characters the embedded fonts can't draw (emoji and friends)."""
+    return " ".join("".join(c for c in t if ord(c) in GLYPHS).split())
 
 PAL = {
     "light": dict(bg="#fdfcf9", card="#ffffff", ink="#141414", muted="#6b6863", faint="#a39f97",
@@ -88,7 +145,8 @@ class SVG:
             opts.notdef_outline = True
             sub = subset.Subsetter(opts)
             sub.populate(text="".join(sorted(chars)) + " ")
-            f = TTFont(os.path.join(FONT_DIR, FONT_FILES[name]))
+            # same input, same bytes: no commit when nothing changed
+            f = TTFont(os.path.join(FONT_DIR, FONT_FILES[name]), recalcTimestamp=False)
             sub.subset(f)
             buf = io.BytesIO()
             f.flavor = "woff"
@@ -137,14 +195,7 @@ PULSE_CSS = (".pulse{transform-box:fill-box;transform-origin:center;animation:pu
 
 
 # ---------------------------------------------------------------- HERO
-CHAIN = [
-    ("2021", "Airdrop hunter", "then a Fiverr service"),
-    ("2022", "Self-taught Solidity", "YouTube channel live"),
-    ("2023", "The 820x lesson", "risk first, always"),
-    ("2025", "OWL AI", "then HashlySpace"),
-    ("2026", "Habeas, Orbis, Nexis", "shipped on Stellar"),
-    ("Nov '26", "Devcon 8 India", "mining"),
-]
+CHAIN = FEED["chain"]
 
 
 def fit(font, text, size, width, min_size=9):
@@ -217,7 +268,8 @@ def hero(theme):
     sx = W - 48
     s.raw(f'<line x1="{W-260}" y1="98" x2="{W-260}" y2="268" stroke="{p["line"]}" stroke-width="1.5"/>')
     s.raw('<g class="fade" style="animation-delay:1.9s">')
-    for k, (val, lab) in enumerate([("13", "PROJECTS SHIPPED"), ("$3k+", "FUNDED PAYOUTS"), ("4%", "MAX DRAWDOWN RULE")]):
+    third = (WINS[0]["award"]["place"].split()[0], "HACKATHON WIN") if WINS else ("4%", "MAX DRAWDOWN RULE")
+    for k, (val, lab) in enumerate([(str(FEED["projectCount"]), "PROJECTS SHIPPED"), ("$3k+", "FUNDED PAYOUTS"), third]):
         yy = 132 + k * 58
         s.text(sx, yy, val, "serif", 40, p["ink"], anchor="end")
         s.text(sx, yy + 19, lab, "mono", 11.5, p["muted"], anchor="end", ls=1.6)
@@ -233,9 +285,10 @@ def hero(theme):
     dist = (n - 1) * (bw + gap)
     s.raw(f'<g class="pk" style="--d:{dist:.0f}px"><rect x="{x0+bw-6:.1f}" y="{cy-3}" width="34" height="6" rx="3" '
           f'fill="{p["accent"]}"/></g>')
-    for i, (yr, title, det) in enumerate(CHAIN):
+    for i, blk in enumerate(CHAIN):
+        yr, title, det = clean(blk["year"]), clean(blk["title"]), clean(blk["detail"])
         bx = x0 + i * (bw + gap)
-        last = i == n - 1
+        last = blk["pending"]
         stroke = p["amber"] if last else p["line"]
         dash = ' stroke-dasharray="6 4" class="ants"' if last else ""
         s.raw(f'<g class="fade" style="animation-delay:{2.1 + i*0.12:.2f}s">')
@@ -244,41 +297,31 @@ def hero(theme):
         tag = f"#{i}  " + ("pending" if last else h(yr + title, 3))
         s.text(bx + 14, top + 25, tag, "mono", 12, p["amber"] if last else p["faint"], ls=0.4)
         s.text(bx + 14, top + 62, yr, "serif", 32, p["ink"])
-        s.text(bx + 14, top + 87, title, "sansM", fit("sansM", title, 15, bw - 26), p["ink"])
+        s.text(bx + 14, top + 87, title, "sansM", fit("sansM", title, 15, bw - 24), p["ink"])
         if last:
             s.text(bx + 14, top + 107, "mining", "sans", 14, p["amber"])
             s.text(bx + 14 + adv("sans", "mining", 14), top + 107, "...", "sans", 14, p["amber"], cls="blink")
         else:
-            s.text(bx + 14, top + 107, det, "sans", fit("sans", det, 14, bw - 26), p["muted"])
+            s.text(bx + 14, top + 107, h(det, 4), "mono", 11.5, p["faint"])
         s.raw("</g>")
     return s.render()
 
 
 # ---------------------------------------------------------------- PROJECT CARDS
-PROJECTS = [
-    ("habeas", "Habeas", "STELLAR · SOROBAN", "LIVE · TESTNET", True,
-     "Before anyone freezes or takes your tokens, they have to say why. Due process, written into a smart contract.",
-     ["Soroban", "54 tests", "Hackathon"]),
-    ("orbis", "Orbis", "STELLAR · ZK", "LIVE · TESTNET", True,
-     "AI agents buy services privately. Winner is proven, payment settles on Stellar, receipts are audit-ready.",
-     ["ZK proofs", "AI agents", "Soroban"]),
-    ("nexis", "Nexis", "MANTLE · XMTP", "LIVE · TESTNET", True,
-     "Tinder, but for Web3 founders and investors. Swipe, match, build.",
-     ["XMTP", "Soulbound NFTs", "React"]),
-    ("estateeth", "EstateETH", "ETHEREUM · SOLIDITY", "SMART CONTRACT DAPP", False,
-     "Own a slice of a property. Transfer the deed without a middleman.",
-     ["Solidity", "IPFS", "Hardhat"]),
-    ("satyavote", "SatyaVote", "ETHEREUM", "LIVE · SATYAVOTE.COM", True,
-     "Voting where every ballot is on-chain and anyone can check the count.",
-     ["Solidity", "web3.js", "React"]),
-    ("dewallet", "DeWallet", "EVM · BROWSER", "LIVE APP", True,
-     "A simple wallet that lives in your browser. Your keys, your coins.",
-     ["BIP-39", "ethers.js", "React"]),
-]
+PROJECTS = FEED["projects"][:CARDS]
 
 
 def card(theme, idx, pr):
-    slug, title, chain, status, live, tagline, tags = pr
+    title, tagline, live = clean(pr["name"]), clean(pr["tagline"]), pr["live"]
+    chain, status = clean(pr["chain"]).upper(), clean(pr["status"]).upper()
+    award = pr.get("award")
+    if award:
+        status = clean(f'{award["place"]} · {award["prize"]}').upper()
+    tags = []
+    for t in pr["stack"]:  # as many as fit on one line
+        t = clean(t).replace("Zero-Knowledge Proofs", "ZK proofs")
+        if len(tags) < 3 and sum(adv("mono", x, 14) + 34 for x in tags + [t]) < 470:
+            tags.append(t)
     W, H = 600, 320
     s = SVG(W, H, theme, f"{title}: {tagline}")
     p = s.p
@@ -308,10 +351,10 @@ def card(theme, idx, pr):
 
 # ---------------------------------------------------------------- STACK
 STACK = [
-    ("CHAINS", ["Ethereum", "Stellar", "Base", "Mantle"]),
-    ("CONTRACTS", ["Solidity", "Soroban", "Hardhat", "OpenZeppelin", "ERC-20 / 721"]),
-    ("FRONTEND", ["React", "TypeScript", "Tailwind", "ethers.js", "web3.js"]),
-    ("INFRA", ["IPFS", "Chainlink", "XMTP", "ZK proofs", "AI agents"]),
+    ("CHAINS", ["Ethereum", "Stellar", "Solana", "Base", "Mantle", "Concordium"]),
+    ("CONTRACTS", ["Solidity", "Soroban", "Rust", "Hardhat", "OpenZeppelin"]),
+    ("FRONTEND", ["React", "TypeScript", "React Native", "Tailwind", "ethers.js"]),
+    ("INFRA", ["ZK proofs", "AI agents", "Passkeys", "x402", "IPFS", "XMTP"]),
 ]
 
 
@@ -334,7 +377,7 @@ def stack(theme):
         rows_bottom = max(rows_bottom, y + 34)
         layout.append((x0, head, pills))
     H = rows_bottom + 92
-    s = SVG(W, H, theme, "Stack: Ethereum, Stellar, Base, Mantle, Solidity, Soroban, React, TypeScript, IPFS, Chainlink, XMTP, ZK proofs")
+    s = SVG(W, H, theme, "Stack: " + ", ".join(i for _, items in STACK for i in items))
     p = s.p
     s.css.append(".fade{animation:fade .7s ease-out both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}")
     frame(s, 20)
@@ -410,30 +453,115 @@ def trade_ticket(theme):
     return s.render()
 
 
-def mumbai_pass(theme):
+def pick_stops():
+    """Upcoming stops if there are any, otherwise the latest ones. Decided by date, never by hand."""
+    dated = [x for x in FEED["stops"] if x["start"] and x["end"]]
+    ahead = [x for x in dated if x["end"] >= TODAY]
+    chosen = sorted(ahead, key=lambda x: x["start"])[:4] if ahead else sorted(dated, key=lambda x: x["start"])[-4:]
+    return chosen, bool(ahead)
+
+
+STOPS, AHEAD = pick_stops()
+STOP_WHEN = datetime.date.fromisoformat(STOPS[0]["start"])
+STOP_TITLE = f'{STOPS[0]["city"]}, {STOP_WHEN:%b} \'{STOP_WHEN:%y}'
+
+
+def stops_alt():
+    return ("Next stop: " if AHEAD else "Last stop: ") + STOP_TITLE + ". " + ", ".join(x["name"] for x in STOPS) + "."
+
+
+def stops_pass(theme):
     W, H, stub = 600, 360, 448
-    s = SVG(W, H, theme, "Next block, November 2026, Mumbai: India Blockchain Week (builder), Devcon 8 India (first Devcon), ETHGlobal Mumbai (hacker).")
+    s = SVG(W, H, theme, stops_alt())
     p = s.p
     s.css.append(PULSE_CSS)
     ticket_shell(s, stub)
-    s.text(30, 48, "NEXT BLOCK · BOARDING", "monoM", 12, p["muted"], ls=1.8)
-    pulse_dot(s, stub - 34, 43.5, p["amber"], 3.5)
-    s.text(28, 106, "Mumbai, Nov '26", "serif", 48, p["ink"])
-    rows = [("01–02", "India Blockchain Week", "builder"), ("03–06", "Devcon 8 India", "my first Devcon"),
-            ("NOV", "ETHGlobal Mumbai", "hacker, selected")]
-    for k, (d, name, role) in enumerate(rows):
-        yy = 152 + k * 48
+    s.text(30, 48, "NEXT STOP · BOARDING" if AHEAD else "LAST STOP · STAMPED", "monoM", 12, p["muted"], ls=1.8)
+    if AHEAD:
+        pulse_dot(s, stub - 34, 43.5, p["amber"], 3.5)
+    s.text(28, 106, clean(STOP_TITLE), "serif", fit("serif", STOP_TITLE, 48, stub - 60), p["ink"])
+    for k, x in enumerate(STOPS):
+        yy = 148 + k * 43
+        d0, d1 = (datetime.date.fromisoformat(x[k2]) for k2 in ("start", "end"))
+        d = f"{d0:%d}" if d0 == d1 else f"{d0:%d}-{d1:%d}"
         s.text(30, yy, d, "monoM", 13, p["accent"], ls=0.5)
-        s.text(104, yy, name, "sansM", 16.5, p["ink"])
-        s.text(104, yy + 19, role, "sans", 13, p["muted"])
-    s.text(30, 322, "Going too? Say hi.", "serifI", 21, p["muted"])
+        s.text(96, yy, clean(x["name"]), "sansM", fit("sansM", x["name"], 16, stub - 126), p["ink"])
+        s.text(96, yy + 18, clean(x["role"]), "sans", 12.5, p["muted"])
+    s.text(30, 336, "Going too? Say hi." if AHEAD else "Met me there? Say hi.", "serifI", 20, p["muted"])
     cx = (stub + W) / 2
+    code = {"Mumbai": "BOM", "Lucknow": "LKO", "Gorakhpur": "GOP", "Online": "WEB"}.get(STOPS[0]["city"], STOPS[0]["city"][:3].upper())
     s.text(cx, 52, "TO", "mono", 11, p["faint"], anchor="middle", ls=2)
-    s.text(cx, 108, "BOM", "serif", 54, p["ink"], anchor="middle")
-    s.text(cx, 130, "MUMBAI", "mono", 10, p["muted"], anchor="middle", ls=1.5)
-    barcode(s, stub + 28, 160, W - stub - 56, 120, "devcon8-bom")
+    s.text(cx, 108, code, "serif", 54, p["ink"], anchor="middle")
+    s.text(cx, 130, clean(STOPS[0]["city"]).upper(), "mono", 10, p["muted"], anchor="middle", ls=1.5)
+    barcode(s, stub + 28, 160, W - stub - 56, 120, STOP_TITLE)
     s.text(cx, 308, "SEAT", "mono", 11, p["faint"], anchor="middle", ls=2)
     s.text(cx, 326, "BUILDER", "monoM", 11, p["accent"], anchor="middle", ls=2)
+    if not AHEAD:
+        s.css.append(".st{transform-box:fill-box;transform-origin:center;animation:st .4s cubic-bezier(.3,0,.2,1.2) 1.2s both}"
+                     "@keyframes st{from{opacity:0;transform:scale(2)}to{opacity:.85;transform:none}}")
+        s.raw(f'<g transform="rotate(-9 {cx} 222)"><g class="st"><rect x="{cx-56}" y="204" width="112" height="34" rx="6" '
+              f'fill="{p["card"]}" stroke="{p["amber"]}" stroke-width="2"/>')
+        s.text(cx, 226, "ATTENDED", "monoM", 14, p["amber"], anchor="middle", ls=1.6)
+        s.raw("</g></g>")
+    return s.render()
+
+
+# ---------------------------------------------------------------- FIRST WIN
+def win(theme):
+    W, H = 1200, 250
+    pr, a = WINS[0], WINS[0]["award"]
+    s = SVG(W, H, theme, f'{a["place"]}, {a["prize"]}: {pr["name"]} at the {a["event"]} by {a["host"]}.')
+    p = s.p
+    s.css.append(".st{transform-box:fill-box;transform-origin:center;animation:st .42s cubic-bezier(.3,0,.2,1.25) .9s both}"
+                 "@keyframes st{from{opacity:0;transform:scale(2.3)}to{opacity:1;transform:none}}")
+    frame(s, 20, p["card"])
+    s.text(48, 54, "CASE FILE · " + clean(a["announced"]).upper(), "monoM", 13, p["muted"], ls=2)
+    s.text(46, 132, "The verdict is in.", "serifI", 66, p["ink"])
+    line = clean(f'{pr["name"]} took {a["place"]} at the {a["event"]}.')
+    s.text(48, 176, line, "sansM", fit("sansM", line, 20, 520), p["ink"])
+    s.text(48, 206, "My first hackathon win." if len(WINS) == 1 else f"{len(WINS)} hackathon wins so far.", "sans", 18, p["muted"])
+    for k, (lab, val) in enumerate([("HEARD BY", a["host"]), ("AWARDED", a["prize"]), ("FILED ON", pr["chain"])]):
+        yy = 84 + k * 50
+        s.text(620, yy, lab, "mono", 12, p["faint"], ls=1.6)
+        s.text(724, yy, clean(val), "sansM", fit("sansM", val, 18, 180), p["ink"])
+        s.raw(f'<line x1="620" y1="{yy+18}" x2="900" y2="{yy+18}" stroke="{p["line"]}" stroke-width="1.2" stroke-dasharray="3 4"/>')
+    cx, cy = 1040, 126
+    s.raw(f'<g transform="rotate(-10 {cx} {cy})"><g class="st"><rect x="{cx-116}" y="{cy-52}" width="232" height="104" rx="10" fill="none" '
+          f'stroke="{p["accent"]}" stroke-width="4"/><rect x="{cx-108}" y="{cy-44}" width="216" height="88" rx="6" fill="none" '
+          f'stroke="{p["accent"]}" stroke-width="1.4"/>')
+    s.text(cx, cy - 20, "GRANTED", "mono", 12, p["accent"], anchor="middle", ls=3)
+    s.text(cx, cy + 14, clean(a["place"]).upper(), "monoM", 30, p["accent"], anchor="middle", ls=1)
+    s.text(cx, cy + 34, clean(a["announced"]).upper(), "mono", 12, p["accent"], anchor="middle", ls=3)
+    s.raw("</g></g>")
+    return s.render()
+
+
+# ---------------------------------------------------------------- FRESH FROM GITHUB
+def fresh(theme):
+    W, rowh = 1200, 58
+    H = 84 + rowh * len(REPOS) + 14
+    s = SVG(W, H, theme, "Fresh from GitHub: " + ", ".join(x["name"] for x in REPOS))
+    p = s.p
+    s.css.append(PULSE_CSS)
+    s.css.append(".fade{animation:fade .6s ease-out both}@keyframes fade{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}")
+    frame(s, 20)
+    pulse_dot(s, 54, 49.5, p["accent"], 4)
+    s.text(74, 54, "FRESH FROM GITHUB", "monoM", 13, p["muted"], ls=2)
+    s.text(W - 48, 54, "updates itself", "serifI", 20, p["faint"], anchor="end")
+    about = {x["links"].get("github", "").rstrip("/").lower(): x["tagline"] for x in FEED["projects"]}
+    for k, x in enumerate(REPOS):
+        yy = 84 + k * rowh
+        d = datetime.date.fromisoformat(x["created"])
+        s.raw(f'<g class="fade" style="animation-delay:{0.15 + k*0.12:.2f}s">')
+        s.raw(f'<line x1="48" y1="{yy}" x2="{W-48}" y2="{yy}" stroke="{p["line"]}" stroke-width="1.5"/>')
+        s.text(48, yy + 36, f"{d:%d %b %y}".upper(), "mono", 13, p["faint"], ls=0.6)
+        name = clean(x["name"])
+        s.text(166, yy + 38, name, "serif", fit("serif", name, 27, 210), p["ink"])
+        t = clean(about.get(x["url"].lower()) or x["about"] or x["lang"])
+        while adv("sans", t, 17) > W - 48 - 60 - 390:
+            t = t.rsplit(" ", 1)[0].rstrip(".,") + "…"
+        s.text(390, yy + 36, t, "sans", 17, p["muted"])
+        s.raw(arrow_ne(W - 62, yy + 24, 12, p["accent"], 1.8) + "</g>")
     return s.render()
 
 
@@ -463,18 +591,65 @@ def loop(theme):
     return s.render()
 
 
+# ---------------------------------------------------------------- README
+def pic(name, alt, width="100%"):
+    alt = escape(alt, {'"': "&quot;"})
+    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/{name}-dark.svg">'
+            f'<img alt="{alt}" src="./assets/{name}-light.svg" width="{width}"></picture>')
+
+
+def link(href, inner):
+    return f'<a href="{escape(href)}">{inner}</a>'
+
+
+def readme():
+    with open(os.path.join(ROOT, "scripts", "template.md"), encoding="utf-8") as f:
+        t = f.read()
+    href = lambda x: x["links"].get("website") or x["links"].get("github") or FEED["site"]
+    cards = "\n".join("  " + link(x["links"].get("github") or href(x), pic(f'card-{x["id"]}', f'{x["name"]}: {x["tagline"]}', "49%"))
+                      for x in PROJECTS)
+    live = " ·\n    ".join(link(x["links"]["website"], x["name"]) for x in PROJECTS if x["links"].get("website"))
+    demo = " ·\n    ".join(link(x["links"]["video"], x["name"]) for x in PROJECTS if x["links"].get("video"))
+    win_img = link(WINS[0]["award"]["post"], pic("win", f'{WINS[0]["award"]["place"]} at the {WINS[0]["award"]["event"]}: {WINS[0]["name"]}')) if WINS else ""
+    for k, v in {
+        "HERO": pic("hero", "Prashant Mishra. Web3 builder and funded trader from India. Build. Explore. Learn. Iterate."),
+        "WIN": win_img, "CARDS": cards, "LIVE": live, "DEMO": demo, "COUNT": str(FEED["projectCount"]),
+        "FRESH": pic("fresh", "Newest repos: " + ", ".join(x["name"] for x in REPOS)),
+        "FRESH_LINKS": " · ".join(link(x["url"], x["name"]) for x in REPOS),
+        "STACK": pic("stack", "Stack: " + ", ".join(i for _, items in STACK for i in items)),
+        "TICKET": pic("ticket", "Off-chain: Topstep certified funded trader, $3,000+ payouts, 4% max drawdown rule", "49%"),
+        "STOPS": pic("stops", stops_alt(), "49%"),
+        "LOOP": pic("loop", "Build. Explore. Learn. Iterate."),
+    }.items():
+        t = t.replace("{{" + k + "}}", v)
+    assert "{{" not in t, "unfilled slot in template.md"
+    with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
+        f.write(t)
+
+
 def write(name, svg):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
         f.write(svg)
 
 
 if __name__ == "__main__":
+    # draw everything first, so a crash never leaves a half-updated profile
+    out = {}
     for t in ("light", "dark"):
-        write(f"hero-{t}.svg", hero(t))
+        out[f"hero-{t}.svg"] = hero(t)
         for i, pr in enumerate(PROJECTS):
-            write(f"card-{pr[0]}-{t}.svg", card(t, i, pr))
-        write(f"stack-{t}.svg", stack(t))
-        write(f"ticket-{t}.svg", trade_ticket(t))
-        write(f"mumbai-{t}.svg", mumbai_pass(t))
-        write(f"loop-{t}.svg", loop(t))
-    print("ok")
+            out[f'card-{pr["id"]}-{t}.svg'] = card(t, i, pr)
+        if WINS:
+            out[f"win-{t}.svg"] = win(t)
+        out[f"fresh-{t}.svg"] = fresh(t)
+        out[f"stack-{t}.svg"] = stack(t)
+        out[f"ticket-{t}.svg"] = trade_ticket(t)
+        out[f"stops-{t}.svg"] = stops_pass(t)
+        out[f"loop-{t}.svg"] = loop(t)
+    readme()
+    for old in glob.glob(os.path.join(OUT, "*.svg")):
+        if os.path.basename(old) not in out:
+            os.remove(old)
+    for name, svg in out.items():
+        write(name, svg)
+    print("ok", len(out), "images")

@@ -1,0 +1,511 @@
+{
+ "version": 1,
+ "site": "https://prashantx.me",
+ "projectCount": 17,
+ "chain": [
+  {
+   "year": "2021",
+   "title": "Airdrop hunter",
+   "detail": "Class 6. Hunted $3k+ in airdrops myself.",
+   "pending": false
+  },
+  {
+   "year": "2022",
+   "title": "Learned to build",
+   "detail": "JavaScript, Solidity, React. Started YouTube.",
+   "pending": false
+  },
+  {
+   "year": "2023",
+   "title": "The 820x lesson",
+   "detail": "Caught ~820x. Held. Lost it. Learned risk.",
+   "pending": false
+  },
+  {
+   "year": "2024",
+   "title": "Clients trusted me",
+   "detail": "Airdrop service. One Wormhole drop: $4,000+.",
+   "pending": false
+  },
+  {
+   "year": "2025",
+   "title": "Hackathons + funded",
+   "detail": "First hackathon. Topstep funded trader.",
+   "pending": false
+  },
+  {
+   "year": "2026",
+   "title": "First hackathon win",
+   "detail": "Habeas took 3rd. Then Devcon week in Mumbai.",
+   "pending": false
+  },
+  {
+   "year": "Next",
+   "title": "Still mining",
+   "detail": "Whatever I ship next goes here.",
+   "pending": true
+  }
+ ],
+ "projects": [
+  {
+   "id": "habeas",
+   "name": "Habeas",
+   "sub": "Due Process for Tokens",
+   "tagline": "Before anyone freezes or takes your tokens, they have to say why. Due process, written into a smart contract.",
+   "chain": "Stellar · Soroban",
+   "status": "Live on Stellar Testnet",
+   "live": true,
+   "featured": true,
+   "stack": [
+    "Stellar",
+    "Soroban",
+    "Smart Contracts",
+    "Open Source"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/habeas",
+    "linkedin": "https://lnkd.in/p/dWXRncTH",
+    "website": "https://habeas-stellar.vercel.app/",
+    "video": "https://drive.google.com/file/d/1epEScM1aR4UVqH0je3rTfBiTm5mizsOI/view?usp=drive_link"
+   },
+   "team": null,
+   "award": {
+    "place": "3rd place",
+    "prize": "500 USDC",
+    "event": "Find Your Way Hackathon",
+    "host": "Tellus Cooperative",
+    "announced": "Oct 2026",
+    "post": "https://x.com/TellusCoop/status/2113397965708775758",
+    "results": "https://blog.telluscoop.com/p/ganadores-find-your-way-hackathon"
+   }
+  },
+  {
+   "id": "outlive",
+   "name": "Outlive",
+   "sub": "Rescue for Dead Wallets",
+   "tagline": "The website died. Your money didn't. Get your tokens out with just your passkey.",
+   "chain": "Stellar · Passkeys",
+   "status": "Mainnet Beta",
+   "live": true,
+   "featured": true,
+   "stack": [
+    "Stellar",
+    "Passkeys",
+    "Chrome Extension",
+    "Soroban",
+    "Rust"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/outlive",
+    "website": "https://outlive-stellar.vercel.app/",
+    "video": "https://youtu.be/8Dai-8vQOTU"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "watermark",
+   "name": "Watermark",
+   "sub": "Bots Can't Hold Plastic",
+   "tagline": "Tap your bank card once. Your wallet gets a private stamp that bots can't fake.",
+   "chain": "Whitechain · ZK",
+   "status": "Live on Testnet",
+   "live": true,
+   "featured": true,
+   "stack": [
+    "Zero-Knowledge Proofs",
+    "NFC",
+    "Android",
+    "Solidity",
+    "MCP"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/watermark",
+    "website": "https://usewatermark.xyz/",
+    "video": "https://ethglobal.com/showcase/watermark-i0ws4"
+   },
+   "team": "with Samanway Baranwal",
+   "award": null
+  },
+  {
+   "id": "cachet",
+   "name": "Cachet",
+   "sub": "The Seal on Every AI Call",
+   "tagline": "Know in one second if an AI caller is really your bank, or a scammer.",
+   "chain": "Concordium · AI agents",
+   "status": "Live on Concordium Testnet",
+   "live": true,
+   "featured": true,
+   "stack": [
+    "Concordium",
+    "AI Agents",
+    "x402",
+    "Telegram",
+    "TypeScript"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/cachet",
+    "website": "https://getcachet.site/",
+    "video": "https://youtu.be/awlF_zSdhR4"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "thermal",
+   "name": "Thermal",
+   "sub": "Feel the Heat Around You",
+   "tagline": "A calm, live map of what verified Solana Seeker owners near you are buying.",
+   "chain": "Solana · Mobile",
+   "status": "Live on Solana Mainnet",
+   "live": true,
+   "featured": true,
+   "stack": [
+    "Solana",
+    "Android",
+    "CoinGecko API",
+    "Jupiter",
+    "React Native"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/thermal",
+    "website": "https://getthermal.pages.dev/"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "orbis",
+   "name": "ORBIS",
+   "sub": "Private AI Agent Procurement",
+   "tagline": "AI agents buy services privately. Winner is proven, payment settles on Stellar, receipts are audit-ready.",
+   "chain": "Stellar · ZK",
+   "status": "Live on Stellar Testnet",
+   "live": true,
+   "featured": true,
+   "stack": [
+    "Stellar",
+    "Zero-Knowledge Proofs",
+    "AI Agents",
+    "Soroban",
+    "React"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/Orbis",
+    "linkedin": "https://lnkd.in/p/dKg562aj",
+    "website": "https://orbisagent.vercel.app/"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "nexis",
+   "name": "Nexis",
+   "sub": "Web3 Matchmaking Console",
+   "tagline": "Tinder, but for Web3 founders and investors. Swipe, match, build.",
+   "chain": "Mantle · XMTP",
+   "status": "Live on Mantle Testnet",
+   "live": true,
+   "featured": true,
+   "stack": [
+    "Mantle Network",
+    "XMTP Messaging",
+    "Soulbound NFTs",
+    "React",
+    "Tailwind"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/Nexis",
+    "linkedin": "https://lnkd.in/p/dz45daTK",
+    "website": "https://nexisapp.vercel.app/"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "estate-eth",
+   "name": "EstateETH",
+   "sub": "Real Estate Tokenization",
+   "tagline": "Own a slice of a property. Transfer the deed without a middleman.",
+   "chain": "Ethereum · Solidity",
+   "status": "Smart Contract DApp",
+   "live": false,
+   "featured": false,
+   "stack": [
+    "Solidity",
+    "Ethereum",
+    "IPFS",
+    "Hardhat",
+    "React"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/EstateETH",
+    "linkedin": "https://lnkd.in/p/dafFWWzY"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "dreamfi",
+   "name": "DreamFi",
+   "sub": "Tokenize Dreams & Memories",
+   "tagline": "Turn your dreams and memories into things you can actually own on-chain.",
+   "chain": "Base",
+   "status": "Live on Base Chain",
+   "live": true,
+   "featured": false,
+   "stack": [
+    "Base Chain",
+    "Solidity",
+    "ERC-721",
+    "Web3.js",
+    "React"
+   ],
+   "links": {
+    "linkedin": "https://lnkd.in/p/duA2QD8A"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "decentralized-gallery",
+   "name": "Decentralized Gallery",
+   "sub": "Censorship-Resistant Art",
+   "tagline": "An NFT gallery with no middleman. Your art, your contract, forever on IPFS.",
+   "chain": "DApps & Web3",
+   "status": "Public Repository",
+   "live": false,
+   "featured": false,
+   "stack": [
+    "Solidity",
+    "ERC-721",
+    "IPFS",
+    "Ethers.js",
+    "React"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/DecentralizedGallary",
+    "linkedin": "https://lnkd.in/p/dbNUGPn4"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "dewallet",
+   "name": "DeWallet",
+   "sub": "Non-Custodial Web3 Wallet",
+   "tagline": "A simple wallet that lives in your browser. Your keys, your coins.",
+   "chain": "EVM · Browser",
+   "status": "Live Production App",
+   "live": true,
+   "featured": false,
+   "stack": [
+    "Cryptography",
+    "BIP-39",
+    "Ethers.js",
+    "React",
+    "Web3"
+   ],
+   "links": {
+    "linkedin": "https://lnkd.in/p/dnY2BsDJ",
+    "website": "https://dewalletcrypto.netlify.app/"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "satyavote",
+   "name": "SatyaVote",
+   "sub": "Tamper-Proof On-Chain Voting",
+   "tagline": "Voting where every ballot is on-chain and anyone can check the count.",
+   "chain": "Ethereum",
+   "status": "Live Production App",
+   "live": true,
+   "featured": false,
+   "stack": [
+    "Solidity",
+    "Ethereum",
+    "Web3.js",
+    "React",
+    "Tailwind"
+   ],
+   "links": {
+    "linkedin": "https://lnkd.in/p/dqvPzjBn",
+    "website": "https://satyavote.com/"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "dewhatsapp",
+   "name": "DeWhatsApp",
+   "sub": "Encrypted P2P Messenger",
+   "tagline": "Chat wallet-to-wallet. No phone number, no server reading your messages.",
+   "chain": "DApps & Web3",
+   "status": "P2P Web3 DApp",
+   "live": false,
+   "featured": false,
+   "stack": [
+    "Blockchain",
+    "P2P Cryptography",
+    "Ethers.js",
+    "React"
+   ],
+   "links": {
+    "linkedin": "https://lnkd.in/p/dMMu8g7n"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "dedrive",
+   "name": "DeDrive",
+   "sub": "Decentralized Cloud Storage",
+   "tagline": "Google Drive, minus the monthly bill and the lock-in.",
+   "chain": "DApps & Web3",
+   "status": "Live Production App",
+   "live": true,
+   "featured": false,
+   "stack": [
+    "IPFS",
+    "Solidity",
+    "Pinata API",
+    "React",
+    "Web3"
+   ],
+   "links": {
+    "linkedin": "https://lnkd.in/p/dWZkxnzU",
+    "website": "https://web3drive20.netlify.app/"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "crypto-oracle",
+   "name": "Crypto Price Oracle",
+   "sub": "Multi-Feed Engine",
+   "tagline": "Live crypto prices from multiple feeds, so one bad feed can't fool you.",
+   "chain": "DeFi & Oracles",
+   "status": "Live Production App",
+   "live": true,
+   "featured": false,
+   "stack": [
+    "Chainlink",
+    "Price Oracles",
+    "DeFi Analytics",
+    "APIs",
+    "React"
+   ],
+   "links": {
+    "linkedin": "https://lnkd.in/p/d2384_BV",
+    "website": "https://oraclecrypto.netlify.app/"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "mintercast",
+   "name": "MinterCast",
+   "sub": "Web3 Creator Broadcast & Mint",
+   "tagline": "Watch a stream, mint a badge. Without leaving the stream.",
+   "chain": "DApps & Web3",
+   "status": "Public Repository",
+   "live": false,
+   "featured": false,
+   "stack": [
+    "Solidity",
+    "Live Streaming",
+    "NFT Minting",
+    "React",
+    "Ethers.js"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/MintCast",
+    "linkedin": "https://lnkd.in/p/dd6UqvPQ"
+   },
+   "team": null,
+   "award": null
+  },
+  {
+   "id": "erc20-dapp",
+   "name": "ERC20 Token dApp",
+   "sub": "Token Engine",
+   "tagline": "A playground to deploy and poke at ERC-20 tokens.",
+   "chain": "DeFi & Oracles",
+   "status": "Public Repository",
+   "live": false,
+   "featured": false,
+   "stack": [
+    "Solidity",
+    "ERC-20",
+    "OpenZeppelin",
+    "Hardhat",
+    "React"
+   ],
+   "links": {
+    "github": "https://github.com/Prashant-Mishra-12569/ERC20TokenDapp",
+    "linkedin": "https://lnkd.in/p/dJd7k4-8"
+   },
+   "team": null,
+   "award": null
+  }
+ ],
+ "stops": [
+  {
+   "name": "Gorakhpur Mahotsav",
+   "role": "Presenter · SatyaVote",
+   "dates": "2025",
+   "city": "Gorakhpur",
+   "start": null,
+   "end": null
+  },
+  {
+   "name": "Hack with Uttar Pradesh",
+   "role": "Builder · Team of 2",
+   "dates": "Nov 2025 · 30 hrs",
+   "city": "Lucknow",
+   "start": null,
+   "end": null
+  },
+  {
+   "name": "AI Builders Hackathon",
+   "role": "Builder",
+   "dates": "2026",
+   "city": "Online",
+   "start": null,
+   "end": null
+  },
+  {
+   "name": "India Blockchain Week",
+   "role": "Builder",
+   "dates": "Nov 1–2",
+   "city": "Mumbai",
+   "start": "2026-11-01",
+   "end": "2026-11-02"
+  },
+  {
+   "name": "Solana Summit India",
+   "role": "Attendee",
+   "dates": "Nov 2",
+   "city": "Mumbai",
+   "start": "2026-11-02",
+   "end": "2026-11-02"
+  },
+  {
+   "name": "Devcon 8 India",
+   "role": "First Devcon",
+   "dates": "Nov 3–6",
+   "city": "Mumbai",
+   "start": "2026-11-03",
+   "end": "2026-11-06"
+  },
+  {
+   "name": "ETHGlobal Mumbai",
+   "role": "Hacker · Team of 2",
+   "dates": "Nov 5–7",
+   "city": "Mumbai",
+   "start": "2026-11-05",
+   "end": "2026-11-07"
+  }
+ ]
+}
